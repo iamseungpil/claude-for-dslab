@@ -45,7 +45,7 @@ top-level `skills/`·`agents/`·`commands/`(install.sh 심링크 방식)와 별�
 | `deepswe-analyze` | harbor 실행 결과(DeepSWE·SWE-bench Pro·임의 scaffold)를 주차별 실패 추론 분석으로 — Sonnet 판정, 선행연구 분류, 대조쌍, Opus 일치도, 뷰어 배포 |
 | `codex-iterative-solver` | Codex CLI와 협업하여 복잡한 문제를 반복적으로 분석/해결 |
 | `paper-digest` | 논문 요약을 소셜 공유용(Discord/Slack/Twitter)으로 생성. 인사이트 중심 단일 문단 |
-| `survey-paper` | arxiv 논문을 Obsidian 서베이 노트로 변환. Digest + Iterative Writing + 플로우 다이어그램 |
+| `survey-paper` | arxiv 논문을 Obsidian 서베이 노트로 변환. Digest + 한눈에 요약, 본문은 질문 하나에 한 문단(Digest 축소판), 큰 비유 하나, 원문 섹션↔질문 대응표 |
 | `update-study` | Study 노트 업데이트 |
 | `humanize-korean` | AI(ChatGPT·Claude·Gemini)가 쓴 한글 글의 "AI 티"(번역투, 기계적 병렬, 관용구 등 10대 카테고리)를 탐지·윤문. Fast/Strict 두 모드 |
 | `humanize-writing` | 영문 AI 글의 banned vocab + AI 구조(parallel negation, tricolon, em dash, mirror) 3-pass 윤문. LinkedIn 룰 포함. (from [Luis Guzman/humanize-writing](https://github.com/luisguzman/humanize-writing-skill), MIT) |
