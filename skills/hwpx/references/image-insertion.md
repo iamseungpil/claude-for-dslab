@@ -8,9 +8,7 @@ Safe methods for inserting images into HWPX documents.
 - [Why String Replacement Fails](#why-string-replacement-fails)
 - [Three Required Steps](#three-required-steps)
 - [Safe Insertion with lxml](#safe-insertion-with-lxml)
-- [Helper Functions](#helper-functions)
 - [Complete Python Script](#complete-python-script)
-- [Image with Caption](#image-with-caption)
 
 ---
 
@@ -48,7 +46,7 @@ Safe methods for inserting images into HWPX documents.
   <!-- 1. Position offset -->
   <hp:offset x="0" y="0"/>
 
-  <!-- 2. Original size (pixel x 100) -->
+  <!-- 2. Original size (pixel × 100) -->
   <hp:orgSz width="99600" height="126700"/>
 
   <!-- 3. Display size (actual render size) -->
@@ -106,25 +104,18 @@ Safe methods for inserting images into HWPX documents.
 ### Size Calculation
 
 ```python
-# Original size: pixel x 100
-org_width = pixel_width * 100    # e.g., 996px -> 99600
-org_height = pixel_height * 100  # e.g., 1267px -> 126700
+# Original size: pixel × 100
+org_width = pixel_width * 100    # e.g., 996px → 99600
+org_height = pixel_height * 100  # e.g., 1267px → 126700
 
-# Display size: mm x 283.5 (7200/25.4)
-display_width = mm_width * 283.5   # e.g., 60mm -> 17010
+# Display size: mm × 283.5 (7200/25.4)
+display_width = mm_width * 283.5   # e.g., 60mm → 17010
 display_height = mm_height * 283.5
 
 # Scale matrix: display / original
 scale_x = display_width / org_width
 scale_y = display_height / org_height
 ```
-
-### Key Points
-
-1. **hp:pic goes inside hp:run** — not standalone
-2. **Empty hp:t after hp:pic** — `<hp:t/>` element is required after the image
-3. **hp:linesegarray after hp:run** — layout cache (Hancom regenerates on open)
-4. **binaryItemIDRef** — must match the `id` in content.hpf manifest
 
 ---
 
@@ -140,7 +131,7 @@ scale_y = display_height / org_height
 **Root Cause**: String replacement doesn't understand XML structure:
 
 ```python
-# WRONG - breaks XML structure
+# ❌ WRONG - breaks XML structure
 content = content.replace(
     '<hp:t>Target</hp:t>',
     '<hp:t>Target</hp:t></hp:run></hp:p><hp:p>NEW</hp:p><hp:p><hp:run>'
@@ -191,12 +182,14 @@ def create_complete_pic(image_id, bin_ref, org_width, org_height, display_width,
     Args:
         image_id: Unique ID for the image
         bin_ref: Reference to binary in manifest (must match content.hpf id)
-        org_width, org_height: Original image size (pixel x 100)
+        org_width, org_height: Original image size (pixel × 100)
         display_width, display_height: Display size in HWP units
     """
+    # Calculate scale factors
     scale_x = display_width / org_width if org_width > 0 else 1
     scale_y = display_height / org_height if org_height > 0 else 1
 
+    # Create hp:pic with all attributes
     pic = etree.Element(nsmap('hp', 'pic'))
     pic.set('id', str(image_id))
     pic.set('zOrder', '0')
@@ -212,84 +205,112 @@ def create_complete_pic(image_id, bin_ref, org_width, org_height, display_width,
 
     # 1. hp:offset
     offset = etree.SubElement(pic, nsmap('hp', 'offset'))
-    offset.set('x', '0'); offset.set('y', '0')
+    offset.set('x', '0')
+    offset.set('y', '0')
 
     # 2. hp:orgSz
     orgSz = etree.SubElement(pic, nsmap('hp', 'orgSz'))
-    orgSz.set('width', str(org_width)); orgSz.set('height', str(org_height))
+    orgSz.set('width', str(org_width))
+    orgSz.set('height', str(org_height))
 
     # 3. hp:curSz
     curSz = etree.SubElement(pic, nsmap('hp', 'curSz'))
-    curSz.set('width', str(display_width)); curSz.set('height', str(display_height))
+    curSz.set('width', str(display_width))
+    curSz.set('height', str(display_height))
 
     # 4. hp:flip
     flip = etree.SubElement(pic, nsmap('hp', 'flip'))
-    flip.set('horizontal', '0'); flip.set('vertical', '0')
+    flip.set('horizontal', '0')
+    flip.set('vertical', '0')
 
     # 5. hp:rotationInfo
     rotInfo = etree.SubElement(pic, nsmap('hp', 'rotationInfo'))
-    rotInfo.set('angle', '0'); rotInfo.set('centerX', '0')
-    rotInfo.set('centerY', '0'); rotInfo.set('rotateimage', '0')
+    rotInfo.set('angle', '0')
+    rotInfo.set('centerX', '0')
+    rotInfo.set('centerY', '0')
+    rotInfo.set('rotateimage', '0')
 
-    # 6. hp:renderingInfo
+    # 6. hp:renderingInfo with matrices
     renderInfo = etree.SubElement(pic, nsmap('hp', 'renderingInfo'))
+
     transMatrix = etree.SubElement(renderInfo, nsmap('hc', 'transMatrix'))
-    for a, v in [('e1','1'),('e2','0'),('e3','0'),('e4','0'),('e5','1'),('e6','0')]:
-        transMatrix.set(a, v)
+    for attr, val in [('e1','1'),('e2','0'),('e3','0'),('e4','0'),('e5','1'),('e6','0')]:
+        transMatrix.set(attr, val)
+
     scaMatrix = etree.SubElement(renderInfo, nsmap('hc', 'scaMatrix'))
-    scaMatrix.set('e1', f'{scale_x:.6f}'); scaMatrix.set('e2', '0')
-    scaMatrix.set('e3', '0'); scaMatrix.set('e4', '0')
-    scaMatrix.set('e5', f'{scale_y:.6f}'); scaMatrix.set('e6', '0')
+    scaMatrix.set('e1', f'{scale_x:.6f}')
+    scaMatrix.set('e2', '0')
+    scaMatrix.set('e3', '0')
+    scaMatrix.set('e4', '0')
+    scaMatrix.set('e5', f'{scale_y:.6f}')
+    scaMatrix.set('e6', '0')
+
     rotMatrix = etree.SubElement(renderInfo, nsmap('hc', 'rotMatrix'))
-    for a, v in [('e1','1'),('e2','0'),('e3','0'),('e4','0'),('e5','1'),('e6','0')]:
-        rotMatrix.set(a, v)
+    for attr, val in [('e1','1'),('e2','0'),('e3','0'),('e4','0'),('e5','1'),('e6','0')]:
+        rotMatrix.set(attr, val)
 
     # 7. hc:img
     img = etree.SubElement(pic, nsmap('hc', 'img'))
-    img.set('binaryItemIDRef', bin_ref); img.set('bright', '0')
-    img.set('contrast', '0'); img.set('effect', 'REAL_PIC'); img.set('alpha', '0')
+    img.set('binaryItemIDRef', bin_ref)
+    img.set('bright', '0')
+    img.set('contrast', '0')
+    img.set('effect', 'REAL_PIC')
+    img.set('alpha', '0')
 
     # 8. hp:imgRect
     imgRect = etree.SubElement(pic, nsmap('hp', 'imgRect'))
     for name, x, y in [('pt0',0,0), ('pt1',org_width,0),
                        ('pt2',org_width,org_height), ('pt3',0,org_height)]:
         pt = etree.SubElement(imgRect, nsmap('hc', name))
-        pt.set('x', str(x)); pt.set('y', str(y))
+        pt.set('x', str(x))
+        pt.set('y', str(y))
 
     # 9. CRITICAL: hp:imgClip
     imgClip = etree.SubElement(pic, nsmap('hp', 'imgClip'))
-    imgClip.set('left', '0'); imgClip.set('right', str(org_width))
-    imgClip.set('top', '0'); imgClip.set('bottom', str(org_height))
+    imgClip.set('left', '0')
+    imgClip.set('right', str(org_width))
+    imgClip.set('top', '0')
+    imgClip.set('bottom', str(org_height))
 
     # 10. hp:inMargin
     inMargin = etree.SubElement(pic, nsmap('hp', 'inMargin'))
-    for a in ['left', 'right', 'top', 'bottom']: inMargin.set(a, '0')
+    for attr in ['left', 'right', 'top', 'bottom']:
+        inMargin.set(attr, '0')
 
     # 11. CRITICAL: hp:imgDim
     imgDim = etree.SubElement(pic, nsmap('hp', 'imgDim'))
-    imgDim.set('dimwidth', str(org_width)); imgDim.set('dimheight', str(org_height))
+    imgDim.set('dimwidth', str(org_width))
+    imgDim.set('dimheight', str(org_height))
 
     # 12. CRITICAL: hp:effects (can be empty but MUST exist)
     etree.SubElement(pic, nsmap('hp', 'effects'))
 
     # 13. hp:sz
     sz = etree.SubElement(pic, nsmap('hp', 'sz'))
-    sz.set('width', str(display_width)); sz.set('widthRelTo', 'ABSOLUTE')
-    sz.set('height', str(display_height)); sz.set('heightRelTo', 'ABSOLUTE')
+    sz.set('width', str(display_width))
+    sz.set('widthRelTo', 'ABSOLUTE')
+    sz.set('height', str(display_height))
+    sz.set('heightRelTo', 'ABSOLUTE')
     sz.set('protect', '0')
 
     # 14. hp:pos
     pos = etree.SubElement(pic, nsmap('hp', 'pos'))
-    pos.set('treatAsChar', '1'); pos.set('affectLSpacing', '0')
-    pos.set('flowWithText', '1'); pos.set('allowOverlap', '0')
-    pos.set('holdAnchorAndSO', '0'); pos.set('vertRelTo', 'PARA')
-    pos.set('horzRelTo', 'COLUMN'); pos.set('vertAlign', 'TOP')
-    pos.set('horzAlign', 'LEFT'); pos.set('vertOffset', '0')
+    pos.set('treatAsChar', '1')  # Inline like character
+    pos.set('affectLSpacing', '0')
+    pos.set('flowWithText', '1')
+    pos.set('allowOverlap', '0')
+    pos.set('holdAnchorAndSO', '0')
+    pos.set('vertRelTo', 'PARA')
+    pos.set('horzRelTo', 'COLUMN')
+    pos.set('vertAlign', 'TOP')
+    pos.set('horzAlign', 'LEFT')
+    pos.set('vertOffset', '0')
     pos.set('horzOffset', '0')
 
     # 15. hp:outMargin
     outMargin = etree.SubElement(pic, nsmap('hp', 'outMargin'))
-    for a in ['left', 'right', 'top', 'bottom']: outMargin.set(a, '0')
+    for attr in ['left', 'right', 'top', 'bottom']:
+        outMargin.set(attr, '0')
 
     return pic
 ```
@@ -300,9 +321,12 @@ def create_complete_pic(image_id, bin_ref, org_width, org_height, display_width,
 def create_image_paragraph(pic_element, para_pr="21", style="0", char_pr="11"):
     """Create hp:p element containing an image"""
     p = etree.Element(nsmap('hp', 'p'))
-    p.set('id', '0'); p.set('paraPrIDRef', para_pr)
-    p.set('styleIDRef', style); p.set('pageBreak', '0')
-    p.set('columnBreak', '0'); p.set('merged', '0')
+    p.set('id', '0')
+    p.set('paraPrIDRef', para_pr)
+    p.set('styleIDRef', style)
+    p.set('pageBreak', '0')
+    p.set('columnBreak', '0')
+    p.set('merged', '0')
 
     run = etree.SubElement(p, nsmap('hp', 'run'))
     run.set('charPrIDRef', char_pr)
@@ -312,89 +336,6 @@ def create_image_paragraph(pic_element, para_pr="21", style="0", char_pr="11"):
     etree.SubElement(run, nsmap('hp', 't'))
 
     return p
-```
-
----
-
-## Helper Functions
-
-Utility functions for common image insertion tasks: finding insertion points, copying images between documents, and creating text paragraphs.
-
-```python
-import copy
-
-def find_element_containing_text(root, text):
-    """Find hp:p element containing specific text in hp:t"""
-    for t_elem in root.iter('{http://www.hancom.co.kr/hwpml/2011/paragraph}t'):
-        if t_elem.text and text in t_elem.text:
-            parent = t_elem.getparent()
-            while parent is not None:
-                if parent.tag == '{http://www.hancom.co.kr/hwpml/2011/paragraph}p':
-                    return parent
-                parent = parent.getparent()
-    return None
-
-def copy_pic_element(source_tree, image_ref):
-    """Copy hp:pic element from source document by binaryItemIDRef"""
-    for pic in source_tree.iter('{http://www.hancom.co.kr/hwpml/2011/paragraph}pic'):
-        for img in pic.iter('{http://www.hancom.co.kr/hwpml/2011/core}img'):
-            if img.get('binaryItemIDRef') == image_ref:
-                return copy.deepcopy(pic)
-    return None
-
-def find_cell_by_addr(root, col, row):
-    """Find table cell by column and row address"""
-    for cellAddr in root.iter(nsmap('hp', 'cellAddr')):
-        if cellAddr.get('colAddr') == str(col) and cellAddr.get('rowAddr') == str(row):
-            return cellAddr.getparent()
-    return None
-
-def create_text_paragraph(text, para_pr="39", style="41", char_pr="73"):
-    """Create hp:p element with text content"""
-    p = etree.Element('{http://www.hancom.co.kr/hwpml/2011/paragraph}p')
-    p.set('id', '0'); p.set('paraPrIDRef', para_pr)
-    p.set('styleIDRef', style); p.set('pageBreak', '0')
-    p.set('columnBreak', '0'); p.set('merged', '0')
-
-    run = etree.SubElement(p, '{http://www.hancom.co.kr/hwpml/2011/paragraph}run')
-    run.set('charPrIDRef', char_pr)
-
-    t = etree.SubElement(run, '{http://www.hancom.co.kr/hwpml/2011/paragraph}t')
-    t.text = text
-
-    return p
-
-def insert_after(parent, reference, new_elements):
-    """Insert new_elements after reference element"""
-    if not isinstance(new_elements, list):
-        new_elements = [new_elements]
-    idx = list(parent).index(reference)
-    for i, elem in enumerate(new_elements):
-        parent.insert(idx + 1 + i, elem)
-
-def insert_images_in_cell(tc, images_info):
-    """Insert images into a table cell"""
-    sublist = tc.find(nsmap('hp', 'subList'))
-    if sublist is None:
-        return False
-
-    for p in list(sublist.findall(nsmap('hp', 'p'))):
-        sublist.remove(p)
-
-    for i, (bin_ref, org_w, org_h, disp_w, disp_h) in enumerate(images_info):
-        p = etree.SubElement(sublist, nsmap('hp', 'p'))
-        p.set('id', str(2147483648 + i)); p.set('paraPrIDRef', '21')
-        p.set('styleIDRef', '0'); p.set('pageBreak', '0')
-        p.set('columnBreak', '0'); p.set('merged', '0')
-
-        run = etree.SubElement(p, nsmap('hp', 'run'))
-        run.set('charPrIDRef', '11')
-
-        pic = create_complete_pic(100001 + i, bin_ref, org_w, org_h, disp_w, disp_h)
-        run.append(pic)
-        etree.SubElement(run, nsmap('hp', 't'))
-
-    return True
 ```
 
 ---
@@ -419,8 +360,43 @@ NS = {
 def nsmap(prefix, local):
     return f"{{{NS[prefix]}}}{local}"
 
-# ... (include create_complete_pic, create_image_paragraph,
-#      find_cell_by_addr, insert_images_in_cell from above)
+# ... (include create_complete_pic and create_image_paragraph functions above)
+
+def find_cell_by_addr(root, col, row):
+    """Find table cell by column and row address"""
+    for cellAddr in root.iter(nsmap('hp', 'cellAddr')):
+        if cellAddr.get('colAddr') == str(col) and cellAddr.get('rowAddr') == str(row):
+            return cellAddr.getparent()
+    return None
+
+def insert_images_in_cell(tc, images_info):
+    """Insert images into a table cell"""
+    sublist = tc.find(nsmap('hp', 'subList'))
+    if sublist is None:
+        return False
+
+    # Clear existing paragraphs
+    for p in list(sublist.findall(nsmap('hp', 'p'))):
+        sublist.remove(p)
+
+    # Create paragraph for each image
+    for i, (bin_ref, org_w, org_h, disp_w, disp_h) in enumerate(images_info):
+        p = etree.SubElement(sublist, nsmap('hp', 'p'))
+        p.set('id', str(2147483648 + i))
+        p.set('paraPrIDRef', '21')
+        p.set('styleIDRef', '0')
+        p.set('pageBreak', '0')
+        p.set('columnBreak', '0')
+        p.set('merged', '0')
+
+        run = etree.SubElement(p, nsmap('hp', 'run'))
+        run.set('charPrIDRef', '11')
+
+        pic = create_complete_pic(100001 + i, bin_ref, org_w, org_h, disp_w, disp_h)
+        run.append(pic)
+        etree.SubElement(run, nsmap('hp', 't'))
+
+    return True
 
 def main():
     # 1. Unpack hwpx
@@ -445,8 +421,9 @@ def main():
     # 5. Find target cell and insert images
     tc = find_cell_by_addr(root, col=0, row=4)
     if tc:
-        org_w, org_h = 99600, 126700
-        disp_w, disp_h = 17000, 21624
+        # Image: 996×1267 pixels, display at 60mm width
+        org_w, org_h = 99600, 126700  # pixel × 100
+        disp_w, disp_h = 17000, 21624  # ~60mm width, maintain aspect ratio
 
         images = [
             ('receipt1', org_w, org_h, disp_w, disp_h),
@@ -460,9 +437,9 @@ def main():
     # 7. Validate
     try:
         etree.parse(section_path, parser)
-        print("OK: XML validation passed")
+        print("✓ XML validation passed")
     except etree.XMLSyntaxError as e:
-        print(f"ERROR: XML error: {e}")
+        print(f"✗ XML error: {e}")
         return
 
     # 8. Pack
@@ -474,27 +451,6 @@ if __name__ == '__main__':
 
 ---
 
-## Image with Caption
-
-Captions are embedded inside `<hp:pic>` using `<hp:caption>`:
-
-```xml
-<hp:pic id="1234567" ...>
-  <!-- ... all 15 child elements ... -->
-  <hp:caption side="BOTTOM" fullSz="0" width="8504" gap="850" lastWidth="51026">
-    <hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" ...>
-      <hp:p id="0" paraPrIDRef="20" styleIDRef="0" ...>
-        <hp:run charPrIDRef="77">
-          <hp:t>Figure 1: Caption text here</hp:t>
-        </hp:run>
-      </hp:p>
-    </hp:subList>
-  </hp:caption>
-</hp:pic>
-```
-
----
-
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
@@ -502,5 +458,5 @@ Captions are embedded inside `<hp:pic>` using `<hp:caption>`:
 | Hancom crashes (SIGSEGV) | Missing hp:imgClip, hp:imgDim, or hp:effects | Add all 15 child elements |
 | Image not displayed | binaryItemIDRef doesn't match manifest id | Ensure id matches exactly |
 | Image placeholder only | Image file missing from BinData/ | Copy image file |
-| Image too large | Wrong size calculation | Use pixel x 100 for orgSz |
+| Image too large | Wrong size calculation | Use pixel×100 for orgSz |
 | "File damaged" error | String replacement broke XML | Use lxml for insertion |

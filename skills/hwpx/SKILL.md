@@ -17,6 +17,7 @@ A .hwpx file is a ZIP archive containing XML files, based on the OWPML (Open Wor
 | Create new document | Use `hwpxjs` - see Creating New Documents below |
 | Edit existing document | Unpack → edit XML → repack - see Editing Existing Documents below |
 | **Insert images** | **Use lxml with complete hp:pic structure** - see [references/image-insertion.md](references/image-insertion.md) |
+| **Verify after editing** | **PDF critic loop** - see PDF Verification Critic Loop below |
 
 ### Converting .hwp to .hwpx
 
@@ -306,6 +307,95 @@ For detailed XML structures (headers/footers, lists/numbering, paragraph formatt
 
 ---
 
+## PDF Verification Critic Loop
+
+After editing an HWPX file, it's easy to introduce formatting problems that only show up when the document is actually opened — page overflow, garbled fonts from stale layout cache, or content spilling outside cells. Since LibreOffice can't reliably open HWPX files, use the built-in `verify_hwpx.py` script to generate an approximate PDF rendering and catch these issues before the user opens it.
+
+### When to use this
+
+Use the verification loop whenever you've made non-trivial edits to an HWPX — especially if you've changed cell content, adjusted cell heights, or modified table structure. A simple text replacement in one cell probably doesn't need it, but filling a form template or adding paragraphs of content definitely does.
+
+### The Loop
+
+```
+1. Edit XML (unpack → edit → pack)
+2. Run verify_hwpx.py to generate PDF + critic report
+3. View the PDF and read the critic output
+4. If issues found → fix and go back to step 1
+5. If clean → save final file
+```
+
+### Running verification
+
+```bash
+# From unpacked directory (during editing)
+python scripts/verify_hwpx.py unpacked_dir/ verification.pdf --critic
+
+# From packed .hwpx file (final check)
+python scripts/verify_hwpx.py output.hwpx verification.pdf --critic
+```
+
+The script does two things:
+1. **Generates a PDF** that approximates the HWPX layout using reportlab (auto-installs if needed, auto-downloads NanumGothic Korean font)
+2. **Runs critic analysis** that checks for common problems:
+   - `PAGE_OVERFLOW`: Cell heights sum exceeds usable page height
+   - `TIGHT_FIT`: Content uses >95% of page, risky
+   - `EMPTY_CELL`: Required field appears unfilled
+   - `HEIGHT_MISMATCH`: Table declared height doesn't match actual row heights
+
+### Common fixes the loop catches
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| Page overflow | Content cell height too large after edit | Reduce `<hp:cellSz height>`. Calculate: usable_height - sum_of_other_rows |
+| Font garbling / character overlap | Stale `<hp:linesegarray>` after text edit | Remove ALL linesegarray from modified paragraphs (or entire file — Hancom recalculates on open) |
+| Table height mismatch | Changed cell height but not table's `<hp:sz>` | Update `<hp:sz height>` to match sum of row heights + padding (~3000) |
+| Content cut off in cell | Cell height too small for new content | Increase `<hp:cellSz height>` while keeping total under page limit |
+
+### Page height calculation
+
+This is the key formula for preventing page overflow:
+
+```
+Page dimensions (A4): width=59528, height=84188
+Standard margins: top=5668, bottom=4252
+Usable content height = 84188 - 5668 - 4252 = 74268
+
+Pre-table text takes ~3000-4000 units
+→ Max safe table height ≈ 70000
+
+To calculate max content cell height:
+max_content_height = 70000 - sum(all_other_row_heights) - padding(~3000)
+```
+
+### Example: Full critic loop
+
+```bash
+# Step 1: After editing, pack and verify
+python scripts/pack.py unpacked/ output.hwpx --force
+python scripts/verify_hwpx.py unpacked/ check.pdf --critic
+
+# Step 2: Read the critic output
+# [CRITICAL] PAGE_OVERFLOW: Table row heights sum (78816) exceeds usable page height (74268)
+#   Fix: Reduce content cell height. Max safe total: ~70554
+
+# Step 3: Fix the issue (reduce content cell height)
+# Edit unpacked/Contents/section0.xml: change cellSz height
+
+# Step 4: Repack and verify again
+python scripts/pack.py unpacked/ output.hwpx --force
+python scripts/verify_hwpx.py unpacked/ check_v2.pdf --critic
+# No issues found → done!
+```
+
+### PDF limitations
+
+The verification PDF is an approximation — it uses NanumGothic instead of the document's actual fonts, and reportlab can't render some special characters (like ☑). The goal is to catch structural/layout issues, not produce a pixel-perfect replica. If the PDF looks reasonable and the critic reports no issues, the actual HWPX will render correctly in Hancom Office (especially after removing linesegarray, which forces fresh layout calculation).
+
+For detailed verification guidance, see [references/pdf-verification.md](references/pdf-verification.md).
+
+---
+
 ## Dependencies
 
 ```bash
@@ -316,3 +406,4 @@ npm install @ssabrojs/hwpxjs
 - **pyhwp2md**: Converting HWP/HWPX to Markdown (alternative)
 - **LibreOffice**: PDF conversion (auto-configured via `scripts/office/soffice.py`)
 - **Poppler**: `pdftoppm` for PDF to images
+- **reportlab**: PDF verification rendering (`pip install reportlab` - auto-installed by verify_hwpx.py)
