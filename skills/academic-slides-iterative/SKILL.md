@@ -1,6 +1,6 @@
 ---
 name: "academic-slides-iterative"
-description: "Build or redesign research-talk decks (Beamer or Claude Slides artifact): insight-first outline, deck diagnosis, chart form chosen by the data's job (no plain bars), prototype gate, render-verify, fact-drift audit. Triggers: academic slides, seminar deck, slides look bad, too much text, better charts, 세미나 슬라이드, 슬라이드 시각화 개선, 글만 있는 슬라이드, 막대 그래프 말고, 한 슬라이드 한 개념, thesis defense, lab meeting slides."
+description: "Build or redesign research-talk decks (Beamer or Claude Slides artifact): research-question sections with a divider slide per question, white background, AI-slop check, term ledger and abbreviation legends, insight-first outline, deck diagnosis, chart form chosen by the data's job (no plain bars), prototype gate, render-verify, fact-drift audit, pre-send export check. Triggers: academic slides, seminar deck, slides look bad, too much text, better charts, 세미나 슬라이드, 슬라이드 시각화 개선, 글만 있는 슬라이드, 막대 그래프 말고, 한 슬라이드 한 개념, thesis defense, lab meeting slides, 학위 심사 발표, 연구 질문 단위 발표, 섹션 구분 장, 슬라이드 AI 티, 용어 통일, 약어 범례."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
 license: MIT license
 metadata:
@@ -47,6 +47,22 @@ off-stage.
   artifact (it exports .pptx/PDF) or Beamer → PDF.
 - Does not invent data to fill a chart. No raw numbers → keep the original
   figure, cropped and annotated.
+
+---
+
+## Standing rules (apply in every phase)
+
+- **White background.** Every slide, including title and section dividers,
+  sits on pure white (#FFFFFF). Dark title or divider frames read as a
+  template and print badly. Beamer: `\metroset{background=light}` and a
+  white `frametitle`/section page; Slides artifact: `BG = #FFFFFF`.
+- **No AI slop.** Check every title, caption, card and speaker note against
+  `references/slide-slop-markers.md` (shares its writing markers with the
+  `academic-poster` skill). A marker found is a fix, not a style choice.
+- **Edit a copy.** When the user has an original deck they want kept, edit
+  only the copy and say which one you changed.
+- **Keep the user's illustrations.** Shorten text first; never drop a
+  picture the user put in, AI-drawn or not.
 
 ---
 
@@ -101,10 +117,39 @@ narrative** ("before X → added Y → got Z → still missing W"). The
 baseline can be a commit hash ("since Friday's commit 1bcf2b5"), a
 previous release, or a described prior state.
 
-For a seminar or paper talk, follow the reference deck's section flow
-instead (e.g. I Introduction → II … → V Conclusion with a Contents divider
-per section that carries that section's question); a one-slide hook may sit
-before the TL;DR.
+For a seminar, paper talk or thesis defense, use the **research-question
+skeleton** below instead of the three-pillar TL;DR.
+
+### Research-question skeleton (talks and defenses)
+
+The deck is built from research questions, not from experiments. Each
+question is one section, and every section opens with a divider slide.
+
+1. Title
+2. Hook / motivation (one slide)
+3. **Term slide**: the few terms the talk depends on, each defined by what it
+   does in this study (e.g. "risk-seeking = keep betting or bet big while the
+   game loses on average"), with units for every metric. Terms the committee
+   might read loosely (rationality, autonomy, addiction, risk) are defined
+   here or not used at all.
+4. **Question-map slide**: how the questions follow from the motivation, as
+   one chain ("does it happen? → is autonomy really the cause? → can we read
+   it inside? → does writing it in move the bet?"). This answers "how were
+   the RQs derived and how do they connect?" before the first result.
+5. Per question, one section:
+   - **Divider slide**: the question map again with the current question
+     highlighted and the others greyed, so the audience knows where it is.
+   - Why this question needs this experiment (the logical necessity).
+   - Method figure (the experiment visible without reading).
+   - Result (one chart form from Phase 1.6).
+   - Interpretation, ending in the sentence that opens the next question.
+6. **Answer slide**: the title question answered in one sentence, with the
+   per-question answers under it (this slide is required; Phase 1 gate 5
+   does not apply to it).
+7. Limits and next steps.
+
+Slide titles inside a section stay short noun phrases (gate 10); the
+question itself lives on the divider and in the speaker note.
 
 Body slides should be sequenced:
 
@@ -139,12 +184,13 @@ Loop the following checks until all pass:
    not a source.
 3. **Takeaway readable alone.** If the speaker's takeaway needs the
    artefact to make sense, rewrite the sentence to stand alone.
-4. **두괄식 TL;DR present.** Slide 2 is the three-pillar
-   added/worked/missing slide. No "overview" / "agenda" filler slides
-   before it.
-5. **No filler slides.** No "what this talk contributes" / "conclusion"
-   / "acknowledgements" slides unless the user explicitly asked — they
-   usually belong in the talk, not the slides.
+4. **Opening present.** Progress-update decks: slide 2 is the three-pillar
+   added/worked/missing TL;DR. Talks and defenses: the term slide and the
+   question-map slide come before the first result, every question section
+   opens with a divider, and the deck ends with the answer slide.
+5. **No filler slides.** No "what this talk contributes" /
+   "acknowledgements" slides unless the user explicitly asked. The answer
+   slide of the research-question skeleton is not filler.
 6. **No fake taxonomies.** No five-kind / taxonomy slides if the
    implementation does not meaningfully split on them. Show flat lists
    of real examples instead.
@@ -167,6 +213,17 @@ Loop the following checks until all pass:
     chart form from the Form table (Phase 1.6). "Text card" is not a form.
 12. **No filler sequence.** Agenda/contents only as a section divider that
     carries the section's question (RSP style), never as a standalone list.
+13. **Term ledger.** Keep `term_ledger.md` beside the outline: fixed terms,
+    banned terms (with the replacement), the unit of every metric, and every
+    abbreviation. One concept has one name across slides, notes and the
+    companion. A metric that is a share or a rate says so in its name
+    ("extreme-bet rate", "goal-raise rate"), so it never reads as a count.
+    A condition label names what is held fixed ("fixed bet", not "fixed").
+14. **Abbreviation legend.** Any slide that shows an abbreviation (G, M, GM,
+    SAE, R², AUC, condition codes in a figure) defines it on that slide, in
+    a one-line legend or the axis label. Do not rely on an earlier slide.
+15. **No slop markers.** Titles, captions and notes pass
+    `references/slide-slop-markers.md`.
 
 Only when all checks pass, proceed.
 
@@ -238,7 +295,9 @@ contact sheet, and roll out only after the user approves the grammar.
 
 ### Per-slide generation rules
 
-- Use Metropolis theme: `\usetheme{metropolis}`. Aspect ratio 16:9.
+- Use Metropolis theme: `\usetheme{metropolis}` with
+  `\metroset{background=light}`. Aspect ratio 16:9. Keep title and section
+  pages white too.
 - Load `booktabs`, `fancyvrb`, `tikz`, and the TikZ libraries
   `positioning, arrows.meta, shapes, shapes.geometric, calc, fit,
   backgrounds`.
@@ -309,7 +368,7 @@ inline styles, notes in a trailing `<aside>`).
 
 Build from a small Python kit rather than hand-writing HTML:
 
-- `kit.py` — tokens (BG #F4F6F7, DARK #10161A, INK #171D21, TEAL #2F8F9D,
+- `kit.py` — tokens (BG #FFFFFF, DARK #10161A, INK #171D21, TEAL #2F8F9D,
   MUTED #5E6B72, RULE #C3CDD1, RED #B0413E for risk only), IBM Plex Sans KR +
   IBM Plex Mono faces, `section/head/tracker/footer/band/panel/figure`.
 - `charts.py` — `xyplot` (lines, steps, slopes, interaction, sawtooth),
@@ -330,6 +389,8 @@ Format constraints that shape chart code:
   anchor it from the top (`va='t'`) and leave room.
 - Page-number rewriting must target only the footer element; a broad
   `N / M` regex also rewrites in-chart counts like "10 / 12".
+
+Tokens: use `BG = #FFFFFF` (white) for every slide; keep the other tokens.
 
 Layout rules: visual ≥ 60% of the body area; body text ≥ 24px (28+ for the
 main read); one takeaway band at most; the footer carries source/n/CI method.
@@ -401,6 +462,20 @@ CJK fonts baked in).
 
 ---
 
+## Phase 3.5 — export check (before anything is sent)
+
+A deck sent to a committee or a co-author is the exported file, not the
+artifact. A stale export carries every term the deck has since removed.
+
+1. Re-export the PDF from the current version after the last edit.
+2. Grep the PDF text (`pdftotext`) for every banned term in the term ledger
+   and every old metric or condition name. The count must be 0.
+3. Check the PDF's timestamp is later than the last edit, and that its page
+   count matches the deck.
+4. Tell the user which file to send and where it is.
+
+---
+
 ## Phase 4 — push (only when the user asks)
 
 When the user asks, push to:
@@ -440,6 +515,11 @@ gate_threshold`". Move the latter into the companion.
 - [ ] Titles are short noun phrases; no subtitles.
 - [ ] No label collisions, no clipped text, no half-empty slide.
 - [ ] Derived numbers are named as derived in the footnote.
+- [ ] Every slide is on a white background, dividers included.
+- [ ] Talks: term slide, question-map slide, a divider per question, answer slide.
+- [ ] Every abbreviation is defined on the slide that shows it.
+- [ ] Zero markers from `references/slide-slop-markers.md`.
+- [ ] Exported PDF re-made after the last edit; banned-term grep is 0.
 
 ---
 
@@ -451,6 +531,8 @@ gate_threshold`". Move the latter into the companion.
   flowcharts, module maps with via-points, and commit loops.
 - `references/critic_checklist.md` — the Phase-1 and Phase-3 critic
   gates as a one-page checklist.
+- `references/slide-slop-markers.md` — AI-writing and AI-layout markers for
+  slides, with fixes and before/after examples.
 - `scripts/render_and_check.sh` — the compile + overfull-grep + page
   count helper used in the render-verify loop.
 - `scripts/md2pdf.py` — companion markdown → PDF converter (weasyprint,

@@ -93,3 +93,68 @@ python -c 'import json,glob; print(sum(len(json.load(open(p))) for p in glob.glo
 If the number you need is missing from the logs, either (a) change the
 slide to a qualitative claim or (b) add a run to collect it — do not
 invent.
+
+## White background (every slide)
+
+Beamer preamble:
+
+```latex
+\usetheme{metropolis}
+\metroset{background=light, sectionpage=progressbar}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{frametitle}{bg=white, fg=black}
+\setbeamercolor{title page}{bg=white}
+\setbeamercolor{section page}{bg=white}
+```
+
+Slides artifact (`kit.py` tokens):
+
+```python
+BG   = "#FFFFFF"   # every slide, title and dividers included
+INK  = "#171D21"
+TEAL = "#2F8F9D"   # the one accent
+MUTED= "#5E6B72"
+RULE = "#C3CDD1"
+RED  = "#B0413E"   # risk only
+```
+
+### ❌ Bad: dark divider with a template label
+
+A near-black divider frame that says "SECTION 3 — KEY RESULTS" in caps.
+It prints as a black page and tells the audience nothing about the question.
+
+### ✅ Good: white divider that carries the question map
+
+```html
+<section data-label="Divider Q2" style="background:#FFFFFF">
+  <p style="color:#5E6B72;font:500 28px 'IBM Plex Sans KR'">연구 질문</p>
+  <ol style="font:500 40px 'IBM Plex Sans KR';color:#C3CDD1">
+    <li>Q1. 자율성을 높이면 더 위험한 선택을 할까</li>
+    <li style="color:#171D21;font-weight:700;border-left:6px solid #2F8F9D;padding-left:16px">
+      Q2. 무엇이 위험 추구 경향을 키울까</li>
+    <li>Q3. 그 경향이 모델 속에서 읽힐까</li>
+    <li>Q4. 방향을 써넣으면 판돈이 움직일까</li>
+  </ol>
+</section>
+```
+
+The current question is dark and marked with the accent; the others stay
+grey. The same map appears on the question-map slide after the
+introduction, with no question highlighted.
+
+## Term slide and abbreviation legend
+
+A term slide defines each term by what it does in this study and gives the
+unit of each metric:
+
+| Term | In this study | Unit |
+|---|---|---|
+| Risk-seeking | keep betting or bet big while the game loses on average | |
+| Safety-seeking | stop or bet small to keep the balance | |
+| Extreme-bet rate | rounds betting ≥ half the balance, over all rounds | % of rounds |
+| Goal-raise rate | games where the goal was raised mid-game, over all games | % of games |
+| Fixed bet / variable bet | $10 every round / model picks $5 to balance | condition |
+
+A figure that uses condition codes carries its own one-line legend on the
+same slide, e.g. `BASE = no extra sentence · G = set your own goal ·
+M = maximize reward · GM = both`.

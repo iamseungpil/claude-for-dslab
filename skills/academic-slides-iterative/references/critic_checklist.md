@@ -13,6 +13,12 @@ One-page gates for Phase 1 (content) and Phase 3 (fact-drift).
 - [ ] 7. Examples are real, not illustrative.
 - [ ] 8. Slide body is abstract; file paths / line numbers / rev labels live in the companion.
 - [ ] 9. Any "agent did X" example has been grep-confirmed NOT to be a seed.
+- [ ] 10. Talks/defenses: term slide and question-map slide before the first result.
+- [ ] 11. Every research question opens with a divider slide (question map, current one highlighted).
+- [ ] 12. The deck ends with an answer slide that answers the title question.
+- [ ] 13. `term_ledger.md` exists; one name per concept; metric names say rate/share; condition labels say what is fixed.
+- [ ] 14. Every abbreviation is defined on the slide that shows it.
+- [ ] 15. Zero markers from `slide-slop-markers.md`.
 
 ## Phase 3 — fact-drift audit (run before push)
 
@@ -29,11 +35,19 @@ One-page gates for Phase 1 (content) and Phase 3 (fact-drift).
 - [ ] V3. No arrow lands in empty space adjacent to a box.
 - [ ] V4. Table columns do not run off page.
 - [ ] V5. Verbatim blocks are not cut off at bottom.
+- [ ] V6. White background on every page, title and dividers included.
+
+## Export check (Phase 3.5, before sending)
+
+- [ ] X1. PDF re-exported after the last edit (timestamp later than the edit).
+- [ ] X2. `pdftotext` grep for banned and old terms returns 0.
+- [ ] X3. Page count matches the deck.
 
 ## Exit criteria
 
-- All 9 content gates pass
+- All 15 content gates pass
 - All 5 fact-drift gates pass
-- All 5 visual checks pass on every page
+- All 6 visual checks pass on every page
+- All 3 export checks pass
 - `pdflatex` RC = 0; no `LaTeX Error` / `Undefined control sequence`
 - Only cosmetic overfull (e.g., Metropolis ~15pt title-page vbox) remains
