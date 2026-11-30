@@ -1,7 +1,8 @@
 # 포스터 AI 표지 목록
 
 포스터 글과 배치에서 "AI가 만든 것 같다"는 인상을 주는 표지들이다. 3단계 진단에서 기준판의
-문장·라벨·박스마다 이 표를 대 본다.
+문장·라벨·박스마다 이 표를 대 본다. 글 표지를 더하거나 고치면 `academic-slides-iterative`의
+`references/slide-slop-markers.md`도 같이 고쳐 두 목록이 어긋나지 않게 한다.
 
 출처:
 - Wikipedia, "Signs of AI writing" (Wikipedia:Signs of AI writing). 삼항 나열, 상투적 대조,

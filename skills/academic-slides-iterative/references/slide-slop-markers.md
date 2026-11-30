@@ -5,7 +5,8 @@ title, caption, card and speaker note against both tables before a deck is
 called done. The writing markers are the same list the `academic-poster`
 skill uses (`academic-poster/references/poster-slop-markers.md` has the full
 before/after examples from a NeurIPS poster); this file adds what is specific
-to slides.
+to slides. When a writing marker is added or changed here, change the poster
+list too, so the two copies do not drift.
 
 Sources: Wikipedia "Signs of AI writing"; Colin Purrington, "Designing
 conference posters"; MIT Communication Lab #betterposter critique.

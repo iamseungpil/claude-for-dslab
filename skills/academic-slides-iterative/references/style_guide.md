@@ -145,7 +145,8 @@ introduction, with no question highlighted.
 ## Term slide and abbreviation legend
 
 A term slide defines each term by what it does in this study and gives the
-unit of each metric:
+unit of each metric. One worked example, from a thesis defense on LLM
+gambling-like behaviour (use the shape, not the terms):
 
 | Term | In this study | Unit |
 |---|---|---|
@@ -156,5 +157,5 @@ unit of each metric:
 | Fixed bet / variable bet | $10 every round / model picks $5 to balance | condition |
 
 A figure that uses condition codes carries its own one-line legend on the
-same slide, e.g. `BASE = no extra sentence · G = set your own goal ·
+same slide, e.g. (same defense) `BASE = no extra sentence · G = set your own goal ·
 M = maximize reward · GM = both`.

@@ -128,14 +128,16 @@ question is one section, and every section opens with a divider slide.
 1. Title
 2. Hook / motivation (one slide)
 3. **Term slide**: the few terms the talk depends on, each defined by what it
-   does in this study (e.g. "risk-seeking = keep betting or bet big while the
-   game loses on average"), with units for every metric. Terms the committee
-   might read loosely (rationality, autonomy, addiction, risk) are defined
-   here or not used at all.
+   does in this study rather than by its dictionary sense, with units for
+   every metric. Everyday words the audience might read loosely (the
+   field's loaded words, such as "reasoning", "understanding", "robust") are
+   defined here or not used at all. A worked example is in
+   `references/style_guide.md`.
 4. **Question-map slide**: how the questions follow from the motivation, as
-   one chain ("does it happen? → is autonomy really the cause? → can we read
-   it inside? → does writing it in move the bet?"). This answers "how were
-   the RQs derived and how do they connect?" before the first result.
+   one chain (generic shape: "does the effect happen? → is our factor really
+   the cause? → can we see it inside? → does changing it change the
+   behaviour?"). This answers "how were the RQs derived and how do they
+   connect?" before the first result.
 5. Per question, one section:
    - **Divider slide**: the question map again with the current question
      highlighted and the others greyed, so the audience knows where it is.
@@ -217,8 +219,9 @@ Loop the following checks until all pass:
     banned terms (with the replacement), the unit of every metric, and every
     abbreviation. One concept has one name across slides, notes and the
     companion. A metric that is a share or a rate says so in its name
-    ("extreme-bet rate", "goal-raise rate"), so it never reads as a count.
-    A condition label names what is held fixed ("fixed bet", not "fixed").
+    ("error rate", "refusal rate"), so it never reads as a count.
+    A condition label names what is held fixed ("fixed budget", not
+    "fixed").
 14. **Abbreviation legend.** Any slide that shows an abbreviation (G, M, GM,
     SAE, R², AUC, condition codes in a figure) defines it on that slide, in
     a one-line legend or the axis label. Do not rely on an earlier slide.
@@ -273,7 +276,7 @@ direct and selective (start/end/highlight, not every point); legend only for
 ≥ 2 series; one axis (never dual-axis); thin marks, ≥ 8px dots.
 
 Data rules: numbers verbatim from the source; draw CIs only where the source
-reports them; a derived value (e.g. bets back-computed from balances) is
+reports them; a derived value (e.g. a quantity back-computed from two logged ones) is
 named in the footnote; nothing estimated to fill a gap.
 
 Merge/cut pass: contents/background/definition cards fold into the chart
