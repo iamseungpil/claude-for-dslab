@@ -58,7 +58,7 @@ top-level `skills/`·`agents/`·`commands/`(install.sh 심링크 방식)와 별�
 | `karpathy-guidelines` | Andrej Karpathy의 LLM 코딩 pitfall 관찰에서 도출한 4원칙(Think Before Coding / Simplicity First / Surgical Changes / Goal-Driven Execution). 코드 작성·리뷰·리팩토링 시 과잉 추상화·orthogonal edit·가정 은폐를 막는 행동 가이드. (from [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), MIT) |
 | `company-research-report` | 내러티브 중심(왜-무엇을-어떻게) 기업 투자 분석 보고서. Sankey·Bull/Bear/Base 추세선·용어집 포함 |
 | `sector-analysis` | 내러티브 기반 섹터 분석: 정책/테마 드라이버 → 밸류체인 매핑 → 핵심 노드 → 기업 선정 |
-| `fiction-workshop` | 소설·시나리오를 문장 단위로 함께 퇴고. 주제·내용·구성·문장 4축 검증 가능 기준, 버전 비교, HWPX 출력 |
+| `fiction-workshop` | 신춘문예 당선을 목표로 소설 원고를 Docs에서 작가와 함께 퇴고. 분량·첫 5매 점검, 페르소나 병렬 검토, 원본/수정본 탭, HWPX 출력 |
 | `reading-guide` | 논문 PDF를 읽기 전 5분 사전 가이드로 변환. 구조 미리보기·용어 사전·능동적 읽기 워크시트, Obsidian Guides 폴더에 저장 |
 
 슬래시 명령:
