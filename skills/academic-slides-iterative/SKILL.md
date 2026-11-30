@@ -1,23 +1,6 @@
 ---
-name: academic-slides-iterative
-description: >-
-  Build academic Beamer slide decks through a four-phase iterative loop:
-  (0) gather grounded source material, (1) insight-first prose outline
-  with self-critic, (2) LaTeX render + visual verification, (3) fact-drift
-  re-audit against live code. Every slide carries exactly one concept as a
-  flowchart / code block / table / I-O example — never a prose bullet list.
-  The deck itself is lean (keywords + figures); a companion talking-points
-  markdown carries the depth. Leads with a TL;DR slide framed as "since
-  <baseline>: [added] / [worked] / [missing]". Seeds vs agent-discovered
-  examples are always distinguished. Matches Metropolis Beamer style, no
-  emojis, minimum prose, flowcharts / verbatim boxes / I-O structure preferred
-  over bullet lists. Paper-digest-style principle: explain WHY it matters
-  at an abstract level, not WHAT each file/line does — but numbers and
-  example payloads must be verbatim. MANDATORY TRIGGERS: academic slides,
-  iterative slides, research talk deck, Beamer presentation, one concept
-  per slide, implementation walkthrough slides, Metropolis talk,
-  연구 발표 슬라이드, 한 슬라이드 한 개념, ppt loop, slide critic loop,
-  weekly update deck, thesis defense deck, lab meeting slides
+name: "academic-slides-iterative"
+description: "Build or redesign research-talk decks (Beamer or Claude Slides artifact): insight-first outline, deck diagnosis, chart form chosen by the data's job (no plain bars), prototype gate, render-verify, fact-drift audit. Triggers: academic slides, seminar deck, slides look bad, too much text, better charts, 세미나 슬라이드, 슬라이드 시각화 개선, 글만 있는 슬라이드, 막대 그래프 말고, 한 슬라이드 한 개념, thesis defense, lab meeting slides."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
 license: MIT license
 metadata:
@@ -26,10 +9,11 @@ metadata:
 
 # Academic Slides Iterative
 
-Build research-talk Beamer decks through a **four-phase loop**:
-**source → content → form → fact-drift**, with a self-critic gate at each
-phase. Every slide carries exactly one concept, expressed as a flowchart,
-code block, table, or I-O example — not as a wall of prose.
+Build research-talk decks — LaTeX Beamer **or** a Claude Slides artifact —
+through an iterative loop: **source → content → diagnose → form → prototype →
+render-verify → fact-drift**, with a self-critic gate at each phase. Every
+slide carries exactly one message, carried by a visual (chart, diagram,
+flowchart, code, I-O example) — not by a wall of prose or a box of bullets.
 
 The deck itself is **lean**: keywords + figures, captions shrunk to
 one-liners. The depth lives in a **companion markdown** the speaker reads
@@ -38,8 +22,8 @@ off-stage.
 ## When to use
 
 - User is preparing an implementation walkthrough, research talk, thesis
-  defense, lab meeting, or weekly research update and wants a polished
-  Beamer deck.
+  defense, lab meeting, seminar, or weekly research update and wants a
+  polished Beamer deck or Claude Slides artifact.
 - User explicitly wants "one concept per slide" / "minimum prose" / "flowchart
   and code, not bullet lists" / "두괄식" / "lead with conclusion".
 - User wants the slides to actually reflect their code — function names
@@ -48,13 +32,21 @@ off-stage.
   claim issues are all resolved.
 - User wants both (a) a lean deck and (b) a companion prose document with
   deeper explanations.
+- User says an existing deck "looks bad", has too many text/box-only pages,
+  or that the charts look low-effort ("막대만 있어서 성의없다"). Start at
+  Phase 1.5 (diagnose) after Phase 0.
+- User gives a reference deck whose look should be matched (copy its tokens:
+  palette, fonts, kicker/tracker/takeaway-band layout).
 
 ## Non-goals
 
 - Does not generate AI images (no external renders).
 - Does not write survey papers or long-form manuscripts (see
   `academic-latex-pipeline`).
-- Does not target PowerPoint (pure LaTeX Beamer).
+- Does not hand-build .pptx files. For PowerPoint output, build the Slides
+  artifact (it exports .pptx/PDF) or Beamer → PDF.
+- Does not invent data to fill a chart. No raw numbers → keep the original
+  figure, cropped and annotated.
 
 ---
 
@@ -109,6 +101,11 @@ narrative** ("before X → added Y → got Z → still missing W"). The
 baseline can be a commit hash ("since Friday's commit 1bcf2b5"), a
 previous release, or a described prior state.
 
+For a seminar or paper talk, follow the reference deck's section flow
+instead (e.g. I Introduction → II … → V Conclusion with a Contents divider
+per section that carries that section's question); a one-slide hook may sit
+before the TL;DR.
+
 Body slides should be sequenced:
 
 1. Title
@@ -162,12 +159,82 @@ Loop the following checks until all pass:
 9. **Seeds excluded from "agent did X" slides.** Any example framed as
    "what the agent discovered" must not be a hard-coded seed. Verify via
    grep of seed files before inclusion.
+10. **Short noun titles, no subtitles.** A title names the slide
+    ("선택 사다리", "Matched cap", "기여: 분리 · 이유 · 확장"); it is not
+    a declarative sentence and has no grey subtitle under it. The message
+    lives in the visual's annotation and in the speaker note.
+11. **Visual named for every body slide.** Each outline entry names its
+    chart form from the Form table (Phase 1.6). "Text card" is not a form.
+12. **No filler sequence.** Agenda/contents only as a section divider that
+    carries the section's question (RSP style), never as a standalone list.
 
-Only when all nine checks pass, proceed to Phase 2.
+Only when all checks pass, proceed.
 
 ---
 
-## Phase 2 — translate to Beamer, with a render-verify loop
+## Phase 1.5 — diagnose an existing deck (redesign requests)
+
+Render every page, then classify each slide into exactly one bucket and
+count them:
+
+| Bucket | Test |
+|---|---|
+| text-only | no img/svg/chart; body is prose, cards, or boxes |
+| plain bars | any bar chart, esp. 1–2 bars, saturated blocks, a number on every bar |
+| pasted figure | original paper/matplotlib image (small type, clashing colours) |
+| native visual | chart/diagram drawn in the deck's own grammar |
+
+Also log: empty bottom halves, hero numbers that repeat the chart, every-point
+labels, captions < 24px, red used as a series colour. Report counts and the
+worst examples before proposing anything.
+
+## Phase 1.6 — pick the form by the job the data does
+
+Colour comes last. Plain bars are banned; a bar is acceptable only for a
+stacked part-of-whole decomposition.
+
+| The data's job | Form |
+|---|---|
+| same unit before → after (fixed → variable, base → trained) | dumbbell, CI whiskers when CIs exist |
+| many effects with intervals | forest plot with a 0 line; rows that clear 0 in accent, others grey |
+| 2–3 paired conditions | slope chart, values at both ends |
+| 2×2 factorial (does factor B matter?) | interaction plot (two lines; overlap = no effect) |
+| ordered levels of a permission/autonomy | step (staircase) chart, jump bracket with CI |
+| scores that reset when a new test appears | sawtooth timeline on a real time axis |
+| a count is the message (77 of 109; 2.9%) | unit/waffle grid |
+| dose → response vs controls | lines, accent for the handle, grey for controls, z in end labels |
+| one run over time (a game, a trajectory) | annotated step/line + small-multiple of a derived ratio |
+| indicators across tasks | sequential one-hue heatmap, n.s. cells hatched/grey |
+| prior work | lineage track with thumbnails + chips, ours as the highlighted last node |
+| method | token strip / pipeline diagram (what is cut, what the teacher sees) |
+| definitions that drift | swimlane timeline by actor type |
+| conclusion | three mini versions of earlier charts + one takeaway band |
+
+Grammar for every chart: hairline grid and axes; one accent (deck teal) for
+the thing that matters, grey for context; red only for risk/danger; labels
+direct and selective (start/end/highlight, not every point); legend only for
+≥ 2 series; one axis (never dual-axis); thin marks, ≥ 8px dots.
+
+Data rules: numbers verbatim from the source; draw CIs only where the source
+reports them; a derived value (e.g. bets back-computed from balances) is
+named in the footnote; nothing estimated to fill a gap.
+
+Merge/cut pass: contents/background/definition cards fold into the chart
+slide they explain (e.g. "two clinical axes" + "four indicators" become the
+annotations of one game-trajectory chart); question/approach/finding card
+triples become one question line + one hero visual.
+
+Write a mapping table `slide → bucket → job → new form → merge/cut` and get
+it approved before building.
+
+## Phase 1.7 — prototype gate
+
+Build 5–6 representative slides (one per new form) at full fidelity, send a
+contact sheet, and roll out only after the user approves the grammar.
+
+---
+
+## Phase 2A — Beamer backend, with a render-verify loop
 
 ### Per-slide generation rules
 
@@ -176,6 +243,7 @@ Only when all nine checks pass, proceed to Phase 2.
   `positioning, arrows.meta, shapes, shapes.geometric, calc, fit,
   backgrounds`.
 - A slide is at most one of:
+  - a pgfplots chart in a Phase 1.6 form (not `ybar` unless stacked)
   - a TikZ flowchart
   - a `\begin{Verbatim}` block with the real code / prompt / skill
   - a `booktabs` table with ≤ 6 rows
@@ -185,7 +253,7 @@ Only when all nine checks pass, proceed to Phase 2.
 - Slide captions ≤ 2 short sentences. Delete adverbs and hedges. If a
   caption runs > 2 sentences, either move content to the companion
   markdown or split the slide.
-- Titles use sentence case, no emoji.
+- Titles are short noun phrases (Phase 1 gate 10), no subtitle, no emoji.
 - Every TikZ diagram is wrapped in
   `\resizebox{0.98\textwidth}{!}{ ... }` or
   `\resizebox{!}{0.8\textheight}{ ... }`.
@@ -229,6 +297,55 @@ Exit the loop only when:
   frame (Metropolis reports a known cosmetic ~15 pt vbox)
 - visual inspection of every page found no clipped / overlapping / badly
   aligned content
+
+---
+
+## Phase 2B — Claude Slides artifact backend
+
+Use when the user wants an editable/shareable deck (Slides type; exports
+.pptx/PDF). Follow the type's own SKILL.md for file layout
+(`project/deck.json` + one `<section>` per `project/slides/<id>.html`,
+inline styles, notes in a trailing `<aside>`).
+
+Build from a small Python kit rather than hand-writing HTML:
+
+- `kit.py` — tokens (BG #F4F6F7, DARK #10161A, INK #171D21, TEAL #2F8F9D,
+  MUTED #5E6B72, RULE #C3CDD1, RED #B0413E for risk only), IBM Plex Sans KR +
+  IBM Plex Mono faces, `section/head/tracker/footer/band/panel/figure`.
+- `charts.py` — `xyplot` (lines, steps, slopes, interaction, sawtooth),
+  `rowplot` (dumbbell, forest, dot rows with CI, `lab/lab_top/lab_bot`),
+  `unit_grid`, `legend_inline`, lineage `node`, token strip.
+- `render.py` — Playwright renders each section at 1920×1080 into PNGs and
+  contact sheets and prints any element past the slide edge or with
+  horizontal scroll.
+
+Format constraints that shape chart code:
+
+- SVG marks only; **no `<text>` inside SVG** — labels are `<p>` pinned
+  (`position:absolute`) over the SVG inside a `position:relative` host.
+- ≤ 24 pinned children per host → put x-tick labels in a flow row or thin
+  the ticks; split rows of a row-plot into one host per row.
+- ≤ 200 elements per slide; SVG ≤ 52 KB; images only as uploaded `/_blob/…`.
+- A label with a larger inline `<span>` is taller than its computed box —
+  anchor it from the top (`va='t'`) and leave room.
+- Page-number rewriting must target only the footer element; a broad
+  `N / M` regex also rewrites in-chart counts like "10 / 12".
+
+Layout rules: visual ≥ 60% of the body area; body text ≥ 24px (28+ for the
+main read); one takeaway band at most; the footer carries source/n/CI method.
+
+Publishing: rebuild page numbers after merges; when updating an existing
+artifact, publish the full `files` map and map every removed slide to
+`null`; merge the removed slides' speaker notes into the slide that absorbed
+them; grep notes and labels for stale part numbers after restructuring.
+
+### Render-verify loop (both backends)
+
+After each build: render all pages, read the contact sheets, then open
+full-size every changed slide. Fix in this order: overflow → label
+collisions (move labels to the free side, shorten, stack value/name on two
+lines) → empty half-slides (enlarge the visual, not the text) → colour
+misuse. Count text-only slides and visual area each round.
 
 ---
 
@@ -314,6 +431,18 @@ gate_threshold`". Move the latter into the companion.
 
 ---
 
+## Visual exit gate (run with the fact-drift audit)
+
+- [ ] No plain bar charts; every chart's form matches its data job (1.6).
+- [ ] Text-only body slides ≤ 10% of the main deck.
+- [ ] Every chart: one accent, grey context, red only for risk, selective
+      direct labels, hairline axes, CIs only where the source has them.
+- [ ] Titles are short noun phrases; no subtitles.
+- [ ] No label collisions, no clipped text, no half-empty slide.
+- [ ] Derived numbers are named as derived in the footnote.
+
+---
+
 ## Supporting files
 
 - `references/style_guide.md` — concrete examples of the "one concept,
@@ -326,3 +455,5 @@ gate_threshold`". Move the latter into the companion.
   count helper used in the render-verify loop.
 - `scripts/md2pdf.py` — companion markdown → PDF converter (weasyprint,
   Noto Sans CJK KR + Noto Sans Mono CJK KR, palette matching the deck).
+- Slides-artifact kit (`kit.py`, `charts.py`, `render.py`) — described in
+  Phase 2B; if not present in `scripts/`, rebuild it from that description.
